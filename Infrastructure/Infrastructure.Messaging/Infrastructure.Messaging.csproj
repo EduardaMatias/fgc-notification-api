@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Domain\Domain\Domain.csproj" />
     <ProjectReference Include="..\..\CrossCutting\CrossCutting.Messaging\CrossCutting.Messaging.csproj" />
+    <ProjectReference Include="..\Infrastructure.Data\Infrastructure.Data.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

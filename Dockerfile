@@ -1,16 +1,13 @@
-# syntax=docker/dockerfile:1.9
-
 #############################
 #  Base (runtime)
 #############################
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS base
 WORKDIR /app
 
-# Porta única para simplificar em cloud
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080
 EXPOSE 8080
 
-# Globalization (necessário para pt-BR funcionar corretamente)
+# Globalization for pt-BR
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 RUN apk add --no-cache icu-libs
 
@@ -20,30 +17,26 @@ RUN apk add --no-cache icu-libs
 FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS build
 WORKDIR /src
 
-# Copia só os csprojs para cache de restore
-COPY FCGUserApi.sln ./
-COPY Api/*.csproj Api/
+# Copia solution
+COPY FCGNotificationApi.sln ./
+
+# Copia os csproj
+COPY Presentation/Api/*.csproj Presentation/Api/
 COPY Domain/*.csproj Domain/
 COPY Infrastructure/*.csproj Infrastructure/
 COPY CrossCutting/*.csproj CrossCutting/
 
-# Restore com cache de pacotes
-RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet restore Api/Api.csproj
+# Restore
+RUN dotnet restore Presentation/Api/Api.csproj
 
-# Agora copia o resto do código
+# Copia tudo
 COPY . .
 
-# Publica otimizado p/ container
-RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet publish Api/Api.csproj -c Release -o /app/publish \
-      /p:UseAppHost=false /p:PublishSingleFile=false /p:DebugType=None
+# Publish
+RUN dotnet publish Presentation/Api/Api.csproj -c Release -o /app/publish
 
-#############################
-#  Final (imagem pequena)
-#############################
-FROM base AS final
+# Runtime
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine
 WORKDIR /app
 COPY --from=build /app/publish .
-
 ENTRYPOINT ["dotnet", "Api.dll"]

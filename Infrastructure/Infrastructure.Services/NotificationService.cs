@@ -14,9 +14,7 @@ namespace Infrastructure.Services
 
         public Task EnviarAsync(Guid userId, string mensagem)
         {
-            _logger.LogInformation(
-                "Notificação enviada para usuário {UserId}: {Mensagem}",
-                userId, mensagem);
+            _logger.LogInformation("Notificação enviada para usuário {UserId}: {Mensagem}", userId, mensagem);
 
             return Task.CompletedTask;
         }
